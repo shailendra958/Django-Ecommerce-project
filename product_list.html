@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - E-Store{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="text-center">Our Products</h1>
+    <p class="text-center" style="color: rgba(255,255,255,0.9)">Browse our collection of quality products</p>
+</div>
+
+<div class="row">
+    <!-- Filters -->
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Filters</h5>
+                <form method="get" action="">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Search</strong></label>
+                        <input type="text" name="q" class="form-control" value="{{ search_query }}" placeholder="Search products...">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Category</strong></label>
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if category.id|stringformat:'s' == selected_category %}selected{% endif %}>{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Price Range</strong></label>
+                        <input type="number" name="min_price" class="form-control mb-2" placeholder="Min Price" value="{{ min_price }}">
+                        <input type="number" name="max_price" class="form-control" placeholder="Max Price" value="{{ max_price }}">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products -->
+    <div class="col-md-9">
+        {% if products %}
+            <div class="row">
+                {% for product in products %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="product-card">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                            {% else %}
+                                <div class="product-image d-flex align-items-center justify-content-center">
+                                    <i class="bi bi-image" style="font-size: 3rem; color: #ddd;"></i>
+                                </div>
+                            {% endif %}
+                            
+                            {% if product.is_in_stock %}
+                                <span class="badge-stock">In Stock</span>
+                            {% else %}
+                                <span class="badge-stock badge-out-of-stock">Out of Stock</span>
+                            {% endif %}
+                            
+                            <div class="product-body">
+                                <h6 class="product-title">{{ product.name }}</h6>
+                                <p class="product-price">${{ product.price }}</p>
+                                <p class="product-stock">{{ product.stock }} available</p>
+                                
+                                {% if product.is_in_stock %}
+                                    <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary btn-sm w-100">
+                                        View Details
+                                    </a>
+                                {% else %}
+                                    <button class="btn btn-secondary btn-sm w-100" disabled>Out of Stock</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> No products found. Try adjusting your filters.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

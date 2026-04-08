@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - E-Store{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+    <h1>{{ category.name }}</h1>
+</div>
+
+{% if category.description %}
+    <div class="alert alert-info mb-4">
+        {{ category.description }}
+    </div>
+{% endif %}
+
+{% if products %}
+    <div class="row">
+        {% for product in products %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="product-card">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                        <div class="product-image d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image" style="font-size: 3rem; color: #ddd;"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="product-body">
+                        <h6 class="product-title">{{ product.name }}</h6>
+                        <p class="product-price">${{ product.price }}</p>
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary btn-sm w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle"></i> No products in this category.
+    </div>
+{% endif %}
+
+<div class="mt-4 text-center">
+    <a href="{% url 'home' %}" class="btn btn-outline-primary">Back to All Products</a>
+</div>
+{% endblock %}

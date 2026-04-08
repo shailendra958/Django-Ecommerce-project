@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - E-Store{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded">
+        {% else %}
+            <div style="background-color: #f5f5f5; height: 400px;" class="d-flex align-items-center justify-content-center rounded">
+                <i class="bi bi-image" style="font-size: 5rem; color: #ddd;"></i>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Products</a></li>
+                <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+        
+        <h1 class="mb-3">{{ product.name }}</h1>
+        
+        <p class="text-muted">Category: <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></p>
+        
+        <h3 class="text-success mb-3">${{ product.price }}</h3>
+        
+        <div class="mb-3">
+            {% if product.is_in_stock %}
+                <span class="badge bg-success">In Stock ({{ product.stock }} available)</span>
+            {% else %}
+                <span class="badge bg-danger">Out of Stock</span>
+            {% endif %}
+        </div>
+        
+        <p>{{ product.description }}</p>
+        
+        {% if user.is_authenticated and product.is_in_stock %}
+            <form method="post" action="{% url 'add_to_cart' product.id %}" class="mb-4">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="quantity" class="form-label">Quantity:</label>
+                    <input type="number" id="quantity" name="quantity" class="form-control" style="width: 80px;" value="1" min="1" max="{{ product.stock }}">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-cart-plus"></i> Add to Cart
+                </button>
+            </form>
+        {% elif not user.is_authenticated %}
+            <a href="{% url 'login' %}" class="btn btn-primary btn-lg mb-4">
+                <i class="bi bi-cart-plus"></i> Login to Add to Cart
+            </a>
+        {% else %}
+            <button class="btn btn-secondary btn-lg mb-4" disabled>Out of Stock</button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Similar Products -->
+{% if similar_products %}
+    <hr>
+    <h4 class="mb-4">Similar Products</h4>
+    <div class="row">
+        {% for sim_product in similar_products %}
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="product-card">
+                    {% if sim_product.image %}
+                        <img src="{{ sim_product.image.url }}" alt="{{ sim_product.name }}" class="product-image">
+                    {% else %}
+                        <div class="product-image d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image" style="font-size: 3rem; color: #ddd;"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="product-body">
+                        <h6 class="product-title">{{ sim_product.name }}</h6>
+                        <p class="product-price">${{ sim_product.price }}</p>
+                        <a href="{{ sim_product.get_absolute_url }}" class="btn btn-primary btn-sm w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Reviews -->
+<hr>
+<h4 class="mb-4">Reviews ({{ reviews.count }})</h4>
+
+{% if user.is_authenticated %}
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Add Your Review</h5>
+            <form method="post" action="{% url 'add_review' product.id %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="rating" class="form-label">Rating:</label>
+                    <select name="rating" id="rating" class="form-select" required>
+                        <option value="">Select rating</option>
+                        <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ Good</option>
+                        <option value="3">⭐⭐⭐ Average</option>
+                        <option value="2">⭐⭐ Poor</option>
+                        <option value="1">⭐ Terrible</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="comment" class="form-label">Comment:</label>
+                    <textarea name="comment" id="comment" class="form-control" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Review</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <p><a href="{% url 'login' %}">Login</a> to add a review.</p>
+{% endif %}
+
+{% if reviews %}
+    <div>
+        {% for review in reviews %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ review.author.get_full_name|default:review.author.username }}</h5>
+                    <p class="card-text">
+                        {% for i in "01234" %}
+                            {% if i|add:"0" < review.rating %}⭐{% else %}☆{% endif %}
+                        {% endfor %}
+                    </p>
+                    <p class="card-text">{{ review.comment }}</p>
+                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">No reviews yet. Be the first to review!</p>
+{% endif %}
+{% endblock %}
